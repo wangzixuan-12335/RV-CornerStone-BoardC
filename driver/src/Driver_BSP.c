@@ -123,13 +123,21 @@ void BSP_CAN_Init(void) {
     CAN_ITConfig(CAN2, CAN_IT_FMP0, ENABLE);
 }
 
+/** 这里因为C板usart1的GPIOx在Tx和Rx不一样所以重构了这个函数
+ *  所有以前用这个函数的代码都会被影响,我这里只写的C板兼容的代码
+ *  即你想直接从我这个项目通过宏定义兼容A板会有问题
+ *  有空我会做兼容，防止留坑，特此记录
+ * */
 void BSP_USART_Init(USART_TypeDef *USARTx,
-                    uint32_t       RCC_AHBxPeriph_GPIOx,
+                    uint32_t       RCC_AHBxPeriph_GPIOx_Tx,
+                    uint32_t       RCC_AHBxPeriph_GPIOx_Rx,
                     uint8_t        GPIO_AF_USARTx,
-                    uint8_t        GPIO_PinSourcex,
-                    uint8_t        GPIO_PinSourcey,
-                    uint16_t       GPIO_Pin,
-                    GPIO_TypeDef * GPIOx,
+                    uint8_t        GPIO_PinSourcex_Tx,
+                    uint8_t        GPIO_PinSourcey_Rx,
+                    uint16_t       GPIO_Pin_Tx,
+                    uint16_t       GPIO_Pin_Rx,
+                    GPIO_TypeDef * GPIOx_Tx,
+                    GPIO_TypeDef * GPIOx_Rx,
                     uint16_t       RCC_APBx,
                     uint32_t       RCC_APBxPeriph_USARTx,
                     uint16_t       USART_Mode,
@@ -139,15 +147,18 @@ void BSP_USART_Init(USART_TypeDef *USARTx,
                     uint16_t       interruptFlag) {
     // GPIO
     GPIO_InitTypeDef GPIO_InitStructure;
-    RCC_AHB1PeriphClockCmd(RCC_AHBxPeriph_GPIOx, ENABLE);
-    GPIO_PinAFConfig(GPIOx, GPIO_PinSourcex, GPIO_AF_USARTx); // GPIO复用
-    GPIO_PinAFConfig(GPIOx, GPIO_PinSourcey, GPIO_AF_USARTx); // GPIO复用
-    GPIO_InitStructure.GPIO_Pin   = GPIO_Pin;                 // GPIO复用
+    RCC_AHB1PeriphClockCmd(RCC_AHBxPeriph_GPIOx_Tx, ENABLE);
+    RCC_AHB1PeriphClockCmd(RCC_AHBxPeriph_GPIOx_Rx, ENABLE);
+    GPIO_PinAFConfig(GPIOx_Tx, GPIO_PinSourcex_Tx, GPIO_AF_USARTx); // GPIO复用
+    GPIO_PinAFConfig(GPIOx_Rx, GPIO_PinSourcey_Rx, GPIO_AF_USARTx); // GPIO复用
+    GPIO_InitStructure.GPIO_Pin   = GPIO_Pin_Tx;                 // GPIO复用
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_AF;             // 复用功能
     GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;         // 速度50MHz todo:测试2MHz
     GPIO_InitStructure.GPIO_OType = GPIO_OType_PP;            // 推挽复用输出
     GPIO_InitStructure.GPIO_PuPd  = GPIO_PuPd_UP;             // 上拉
-    GPIO_Init(GPIOx, &GPIO_InitStructure);                    // 初始化
+    GPIO_Init(GPIOx_Tx, &GPIO_InitStructure);                    // 初始化
+    GPIO_InitStructure.GPIO_Pin   = GPIO_Pin_Rx;
+    GPIO_Init(GPIOx_Rx, &GPIO_InitStructure);                    // 初始化
     // USART
     if (RCC_APBx == RCC_APB1)
         RCC_APB1PeriphClockCmd(RCC_APBxPeriph_USARTx, ENABLE); // 使能时钟
@@ -216,10 +227,13 @@ void BSP_DBUS_Init(uint8_t *remoteBuffer) {
 #ifdef STM32F40_41xxx
     BSP_USART_Init(USART3,
                    RCC_AHB1Periph_GPIOC,
+                   RCC_AHB1Periph_GPIOC,
                    GPIO_AF_USART3,
                    GPIO_PinSource11,
                    GPIO_PinSource11,
                    GPIO_Pin_11,
+                   GPIO_Pin_11,
+                   GPIOC,
                    GPIOC,
                    RCC_APB1,
                    RCC_APB1Periph_USART3,
@@ -263,11 +277,14 @@ void BSP_DBUS_Init(uint8_t *remoteBuffer) {
 void BSP_USART1_Init(uint32_t baudRate, uint16_t interruptFlag) {
     BSP_USART_Init(USART1,
                    RCC_AHB1Periph_GPIOA,
+                   RCC_AHB1Periph_GPIOB,
                    GPIO_AF_USART1,
                    GPIO_PinSource9,
-                   GPIO_PinSource10,
-                   GPIO_Pin_9 | GPIO_Pin_10,
+                   GPIO_PinSource7,
+                   GPIO_Pin_9,
+                   GPIO_Pin_7,
                    GPIOA,
+                   GPIOB,
                    RCC_APB2,
                    RCC_APB2Periph_USART1,
                    USART_Mode_Tx | USART_Mode_Rx,
@@ -277,6 +294,7 @@ void BSP_USART1_Init(uint32_t baudRate, uint16_t interruptFlag) {
                    interruptFlag);
 }
 
+#ifdef STM32F427_437xx
 /**
  * @brief USART初始化
  *
@@ -326,7 +344,7 @@ void BSP_USART3_Init(uint32_t baudRate, uint16_t interruptFlag) {
                    baudRate,
                    interruptFlag);
 }
-
+#endif
 /**
  * @brief USART初始化
  *
@@ -338,10 +356,13 @@ void BSP_USART3_Init(uint32_t baudRate, uint16_t interruptFlag) {
 void BSP_USART6_Init(uint32_t baudRate, uint16_t interruptFlag) {
     BSP_USART_Init(USART6,
                    RCC_AHB1Periph_GPIOG,
+                   RCC_AHB1Periph_GPIOG,
                    GPIO_AF_USART6,
-                   GPIO_PinSource9,
                    GPIO_PinSource14,
-                   GPIO_Pin_9 | GPIO_Pin_14,
+                   GPIO_PinSource9,
+                   GPIO_Pin_14,
+                   GPIO_Pin_9,
+                   GPIOG,
                    GPIOG,
                    RCC_APB2,
                    RCC_APB2Periph_USART6,

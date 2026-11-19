@@ -15,33 +15,34 @@ void EXTI9_5_IRQHandler(void) {
     }
 }
 
-// DBus空闲中断(USART1)
+/**
+ * @brief USART1 串口中断
+ * @note  USART1 串口中断
+ */
 void USART1_IRQHandler(void) {
-    uint8_t UARTtemp;
-
-    UARTtemp = USART1->DR;
-    UARTtemp = USART1->SR;
-
-    DMA_Cmd(DMA2_Stream2, DISABLE);
-
-    // disabe DMA
-    DMA_Disable(USART1_Rx);
-
-    // 数据量正确
-    if (DMA_Get_Stream(USART1_Rx)->NDTR == DBUS_BACK_LENGTH) {
-        DBus_Update(&remoteData, &keyboardData, &mouseData, remoteBuffer); //解码
-    }
-
-    // enable DMA
-    DMA_Enable(USART1_Rx, DBUS_LENGTH + DBUS_BACK_LENGTH);
+    Bridge_Receive_USART(&BridgeData, USART_BRIDGE, 1);
 }
 
 /**
  * @brief USART3 串口中断
- * @note  视觉系统读取
+ * @note  DBus空闲中断(USART3)
  */
 void USART3_IRQHandler(void) {
-    Bridge_Receive_USART(&BridgeData, USART_BRIDGE, 3);
+    uint8_t UARTtemp;
+
+    UARTtemp = USART3->DR;
+    UARTtemp = USART3->SR;
+
+    // disabe DMA
+    DMA_Disable(USART3_Rx);
+
+    // 数据量正确
+    if (DMA_Get_Stream(USART3_Rx)->NDTR == DBUS_BACK_LENGTH) {
+        DBus_Update(&remoteData, &keyboardData, &mouseData, remoteBuffer); //解码
+    }
+
+    // enable DMA
+    DMA_Enable(USART3_Rx, DBUS_LENGTH + DBUS_BACK_LENGTH);
 }
 
 /**
@@ -49,7 +50,7 @@ void USART3_IRQHandler(void) {
  * @note  裁判系统读取
  */
 void USART6_IRQHandler(void) {
-        Bridge_Receive_USART(&BridgeData, USART_BRIDGE, 6);
+    Bridge_Receive_USART(&BridgeData, USART_BRIDGE, 6);
 }
 
 /**

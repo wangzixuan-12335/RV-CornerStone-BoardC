@@ -65,6 +65,8 @@
 #define GYROSCOPE_YAW_MODIFICATION -0.002f    // 零飘修正值
 #define GYROSCOPE_LSB 16.384f                 // 陀螺仪敏感度 2^16/4000
 #define ACCELERATE_LSB 4096.0f                // 加速度计敏感度 2^16/16
+#define ACCELERATE_FREQ 0x0C                  // BMI088 accelerometer ODR: 1600 Hz
+#define MAGNETIC_LSB 3.3f                     // IST8310 sensitivity: 3.3 LSB/uT
 
 // DMA
 #define DMA_BUFFER_LENGTH 128 // DMA发送接收长度

@@ -125,8 +125,23 @@ uint8_t Is_Button_Pressed(void);
 void BSP_TIM2_Init(void);
 
 // USART
-void BSP_USART_Init(
-    USART_TypeDef *, uint32_t, uint8_t, uint8_t, uint8_t, uint16_t, GPIO_TypeDef *, uint16_t, uint32_t, uint16_t, uint16_t, uint16_t, uint32_t, uint16_t);
+void BSP_USART_Init(USART_TypeDef *USARTx,
+                    uint32_t       RCC_AHBxPeriph_GPIOx_Tx,
+                    uint32_t       RCC_AHBxPeriph_GPIOx_Rx,
+                    uint8_t        GPIO_AF_USARTx,
+                    uint8_t        GPIO_PinSourcex_Tx,
+                    uint8_t        GPIO_PinSourcey_Rx,
+                    uint16_t       GPIO_Pin_Tx,
+                    uint16_t       GPIO_Pin_Rx,
+                    GPIO_TypeDef * GPIOx_Tx,
+                    GPIO_TypeDef * GPIOx_Rx,
+                    uint16_t       RCC_APBx,
+                    uint32_t       RCC_APBxPeriph_USARTx,
+                    uint16_t       USART_Mode,
+                    uint16_t       USARTx_IRQn,
+                    uint16_t       priority,
+                    uint32_t       baudRate,
+                    uint16_t       interruptFlag);
 void BSP_USART2_Init(uint32_t baudRate, uint16_t interruptFlag);
 void BSP_USART3_Init(uint32_t baudRate, uint16_t interruptFlag);
 void BSP_USART6_Init(uint32_t baudRate, uint16_t interruptFlag);

@@ -8,4 +8,8 @@
 #include "tasks.h"
 
 int main(void) {
+
+	while(1){
+
+	}
 }
