@@ -449,6 +449,7 @@ void BSP_Laser_Init(void) {
 }
 
 void BSP_User_Power_Init(void) {
+    #ifdef STM32F427_437xx
     // 24V User Power
     GPIO_InitTypeDef GPIO_InitStructure;
     RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOH, ENABLE);
@@ -462,6 +463,7 @@ void BSP_User_Power_Init(void) {
     GPIO_SetBits(GPIOH, GPIO_Pin_3);
     GPIO_SetBits(GPIOH, GPIO_Pin_4);
     GPIO_SetBits(GPIOH, GPIO_Pin_5);
+    #endif
 }
 
 void BSP_IMU_Init(void) {
@@ -727,7 +729,9 @@ void BSP_TIM2_Init(void) {
     TIM_TimeBaseInitTypeDef TIM_TimeBaseInitStructure; // TIM 频率
     RCC_APB1PeriphClockCmd(RCC_APB1Periph_TIM2, ENABLE);
     TIM_TimeBaseInitStructure.TIM_Period        = 20 - 1;
-    TIM_TimeBaseInitStructure.TIM_Prescaler     = 180 - 1;
+    // On F40/F42 boards TIM2 runs at SYSCLK/2; this gives a 500 kHz
+    // counter and a 25 kHz update rate with ARR=19, as getSysTime* expects.
+    TIM_TimeBaseInitStructure.TIM_Prescaler     = SystemCoreClock / 1000000U - 1U;
     TIM_TimeBaseInitStructure.TIM_CounterMode   = TIM_CounterMode_Up;
     TIM_TimeBaseInitStructure.TIM_ClockDivision = TIM_CKD_DIV1;
     TIM_TimeBaseInit(TIM2, &TIM_TimeBaseInitStructure);

@@ -142,6 +142,7 @@ void BSP_USART_Init(USART_TypeDef *USARTx,
                     uint16_t       priority,
                     uint32_t       baudRate,
                     uint16_t       interruptFlag);
+void BSP_USART1_Init(uint32_t baudRate, uint16_t interruptFlag);
 void BSP_USART2_Init(uint32_t baudRate, uint16_t interruptFlag);
 void BSP_USART3_Init(uint32_t baudRate, uint16_t interruptFlag);
 void BSP_USART6_Init(uint32_t baudRate, uint16_t interruptFlag);

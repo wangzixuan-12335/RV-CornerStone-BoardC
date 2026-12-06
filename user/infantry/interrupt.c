@@ -7,11 +7,25 @@
 void EXTI9_5_IRQHandler(void) {
     uint8_t suc;
     BaseType_t xHigherPriorityTaskWoken = pdFALSE;
-    if (EXTI_GetITStatus(EXTI_Line8) != RESET) {
-        EXTI_ClearFlag(EXTI_Line8);
-        EXTI_ClearITPendingBit(EXTI_Line8);
-        xSemaphoreGiveFromISR(ImuDataReady, &xHigherPriorityTaskWoken);
-        portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
+    if (EXTI_GetITStatus(EXTI_Line5) != RESET) {
+        EXTI_ClearFlag(EXTI_Line5);
+        EXTI_ClearITPendingBit(EXTI_Line5);
+        // xSemaphoreGiveFromISR(ImuDataReady, &xHigherPriorityTaskWoken);
+        // portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
+    }
+}
+
+void EXTI4_IRQHandler(void){
+    if(EXTI_GetITStatus(EXTI_Line4)!=RESET){
+        EXTI_ClearFlag(EXTI_Line4);
+        EXTI_ClearITPendingBit(EXTI_Line4);
+    }
+}
+
+void EXTI3_IRQHandler(void){
+    if(EXTI_GetITStatus(EXTI_Line3)!=RESET){
+        EXTI_ClearFlag(EXTI_Line3);
+        EXTI_ClearITPendingBit(EXTI_Line3);
     }
 }
 

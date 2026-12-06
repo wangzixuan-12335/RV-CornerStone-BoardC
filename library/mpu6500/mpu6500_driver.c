@@ -4,7 +4,7 @@
 #include "Driver_Gyroscope.h"
 #include "config.h"
 
-extern ImuData_Type ImuData;
+extern volatile ImuData_Type ImuData;
 int16_t             IMU_id;
 
 // MPU6050 初始化,成功返回0  失败返回 0xff

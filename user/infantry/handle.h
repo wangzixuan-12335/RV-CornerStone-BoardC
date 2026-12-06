@@ -71,6 +71,7 @@ __HANDLE_EXT Keyboard_Type keyboardData;
 __HANDLE_EXT Mouse_Type    mouseData;
 
 // 陀螺仪
+__HANDLE_EXT TaskHandle_t                Task_Imu_Handler;
 __HANDLE_EXT volatile ImuData_Type       ImuData;
 __HANDLE_EXT volatile GyroscopeData_Type Gyroscope_EulerData;
 __HANDLE_EXT SemaphoreHandle_t ImuDataReady;
@@ -78,6 +79,7 @@ __HANDLE_EXT SemaphoreHandle_t ImuDataReady;
 // 调试数据
 __HANDLE_EXT DebugData_Type *DebugData;
 __HANDLE_EXT VofaData_type *VofaData;
+__HANDLE_EXT Vofa_Debug_JustFloat_Type Vofa_JustFloat;
 
 // 底盘
 __HANDLE_EXT ChassisData_Type ChassisData;
