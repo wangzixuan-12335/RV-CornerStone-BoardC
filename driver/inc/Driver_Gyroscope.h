@@ -16,7 +16,7 @@
 #endif
 #ifdef STM32F40_41xxx
 #include "BMI088driver.h"
-#include "ist8310driver.h"
+// #include "ist8310driver.h"
 #endif
 #include "orientation_ekf.h"
 #include "gyro_bias_estimator.h"
@@ -60,7 +60,8 @@ typedef struct {
 } GyroscopeData_Type;
 
 
-
+extern volatile ImuData_Type ImuData;
+extern volatile GyroscopeData_Type Gyroscope_EulerData;
 
 /**
  * @brief 陀螺仪初始化
@@ -71,7 +72,7 @@ void Gyroscope_Init(GyroscopeData_Type *GyroscopeData, uint16_t startupDelay);
 /**
  * @brief 陀螺仪更新
  */
-Gyroscope_Update(GyroscopeData_Type *GyroscopeData);
+int Gyroscope_Update(GyroscopeData_Type *GyroscopeData);
 
 /**
  * @brief 欧拉角解算

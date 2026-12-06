@@ -1,12 +1,16 @@
 #include "Driver_Motor.h"
+#include "handle.h"
 #include "macro.h"
 
 #define PI 3.1415926
 
-void Motor_Init(Motor_Type *motor, float reductionRate, int8_t angleEnabled, int8_t inputEnabled) {
+void Motor_Init(Motor_Type *motor, MotorProtocol_Type protocol, int8_t direction, Motor_RMDevice_Type type, float reductionRate, int8_t angleEnabled, int8_t inputEnabled) {
     motor->positionBias  = -1; // -1为未赋值状态
     motor->angleBias     = -1; // -1为未赋值状态
     motor->lastPosition  = -1; // -1为未赋值状态
+    motor->protocol      = protocol;
+    motor->direction     = direction;
+    motor->type          = type;
     motor->reductionRate = reductionRate;
     motor->angleEnabled  = angleEnabled;
     motor->inputEnabled  = inputEnabled;
@@ -20,7 +24,8 @@ void Motor_Update(Motor_Type *motor, uint8_t data[8], uint8_t type) {
     float angle;
     switch (type)
     {
-    //DJI
+    //TODO:3508没有适配direction,2006电机解析还没写
+    //DJI_3508
     case 1:
         position      = data[0] << 8 | data[1];
         speed         = data[2] << 8 | data[3];
@@ -113,8 +118,64 @@ void Motor_Update(Motor_Type *motor, uint8_t data[8], uint8_t type) {
         }
     break;
 
+    //DJI_6020_Current
+    case 3:
+        position      = data[0] << 8 | data[1];
+        speed         = data[2] << 8 | data[3];
+        actualCurrent = data[4] << 8 | data[5];
+        temperature   = data[6];
+        angle         = 0;
+        motor->updatedAt      = xTaskGetTickCount();
+        motor->online         = 1;
+
+        // 更新转子信息
+        motor->position      = position;
+        motor->speed         = speed * motor->direction / motor->reductionRate;
+        motor->actualCurrent = (actualCurrent / 16384.0) * 3.0 * motor->direction;
+        // 基于官方 I-T 曲线连续性的 GM6020 转矩计算
+        float calc_current = motor->actualCurrent; // 已经带符号 (+/ -)
+
+        if (calc_current > 0.325f) { // 超过正向克服摩擦电流门槛 (0.241 / 0.741 ≈ 0.325A)
+            motor->torque = (0.741f * calc_current - 0.241f) * motor->reductionRate;
+        } else if (calc_current < -0.325f) { // 超过反向克服摩擦电流门槛
+            motor->torque = (0.741f * calc_current + 0.241f) * motor->reductionRate;
+        } else {
+            // 在静摩擦死区范围内，输出力矩归零（平滑过原点，不发生突变）
+            motor->torque = 0.0f;
+        }
+        motor->temperature   = temperature;
+
+        //如果启用了连续角度计算
+        if (motor->angleEnabled) {
+            if (motor->lastPosition != -1) {
+                //两次编码器的反馈值差别太大,表示圈数发生了改变
+                motor->positionDiff = motor->position - motor->lastPosition;
+                if (motor->positionDiff < -4096) {
+                    motor->round++;
+                } else if (motor->positionDiff > 4096) {
+                    motor->round--;
+                }
+            }
+            //计算得到连续角度值,范围正负无穷大
+            angle = motor->direction * (motor->position/8192.0f*360.0f + motor->round*360.0f) / motor->reductionRate;
+
+            // 更新连续角度初始位置
+            if (motor->angleBiasInit == 0) {
+                if (motor->positionBias != -1) {
+                    motor->angleBias = motor->positionBias / 8192.0f * 360; // 向下兼容
+                } else {
+                    motor->angleBias = angle; // 将当前位置设为
+                }
+                motor->angleBiasInit = 1;
+            }
+            motor->angle = angle - motor->angleBias;
+
+            // 更新前转子位置
+            motor->lastPosition = motor->position;
+        }
+        break;
     default:
-    break;
+        break;
 }
 }
 
